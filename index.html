@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Impacto Climático Agrícola - UNJu</title>
+    <style>
+        :root {
+            --primary-color: #1b4d3e;
+            --primary-light: #e8f0ec;
+            --accent-color: #c87d28;
+            --text-dark: #2c3e50;
+            --bg-light: #f7f9f8;
+            --card-bg: #ffffff;
+            
+            /* Colores de la cascada */
+            --color-1: #34495e;
+            --color-2: #2980b9;
+            --color-3: #d35400;
+            --color-4: #c0392b;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            line-height: 1.6;
+            color: var(--text-dark);
+            background-color: var(--bg-light);
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #113026 0%, #1b4d3e 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 24px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        header p {
+            margin: 10px 0 0 0;
+            opacity: 0.9;
+            font-size: 15px;
+        }
+
+        .selector-panel {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .form-group label {
+            font-weight: 700;
+            color: var(--primary-color);
+            font-size: 15px;
+        }
+
+        .select-control {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 2px solid #cbd5e1;
+            background-color: white;
+            font-size: 15px;
+            color: var(--text-dark);
+            outline: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: border-color 0.2s;
+        }
+
+        .select-control:focus {
+            border-color: var(--primary-color);
+        }
+
+        .context-bar {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 15px;
+            flex-wrap: wrap;
+            background: #f1f5f9;
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        .info-badge {
+            font-size: 13px;
+            font-weight: 600;
+            color: #475569;
+        }
+
+        .cascada-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .impact-card {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 22px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+            border: 1px solid #e2e8f0;
+            border-left-width: 6px;
+            transition: transform 0.2s;
+        }
+
+        .impact-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            border-bottom: 1px dashed #e2e8f0;
+            padding-bottom: 8px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .impact-title {
+            font-size: 13px;
+            text-transform: uppercase;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+        }
+
+        .sintesis-badge {
+            font-size: 12px;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 4px;
+            color: white;
+            text-transform: uppercase;
+        }
+
+        /* Colores por Nivel de Impacto */
+        .nivel-1 { border-left-color: var(--color-1); }
+        .nivel-1 .impact-title { color: var(--color-1); }
+        .nivel-1 .sintesis-badge { background-color: var(--color-1); }
+
+        .nivel-2 { border-left-color: var(--color-2); }
+        .nivel-2 .impact-title { color: var(--color-2); }
+        .nivel-2 .sintesis-badge { background-color: var(--color-2); }
+
+        .nivel-3 { border-left-color: var(--color-3); }
+        .nivel-3 .impact-title { color: var(--color-3); }
+        .nivel-3 .sintesis-badge { background-color: var(--color-3); }
+
+        .nivel-4 { border-left-color: var(--color-4); }
+        .nivel-4 .impact-title { color: var(--color-4); }
+        .nivel-4 .sintesis-badge { background-color: var(--color-4); }
+
+        .fenomeno-txt {
+            font-weight: 600;
+            color: #1a202c;
+            margin: 0 0 8px 0;
+            font-size: 16px;
+        }
+
+        .detalle-txt {
+            margin: 0;
+            font-size: 14.5px;
+            color: #4a5568;
+            text-align: justify;
+        }
+
+        .arrow {
+            text-align: center;
+            color: #cbd5e1;
+            font-size: 20px;
+            margin: -5px 0;
+            line-height: 1;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px 20px;
+            color: #718096;
+            font-size: 13px;
+            margin-top: 40px;
+            border-top: 1px solid #e2e8f0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Simulador de Impacto en Cascada - Multi-Cultivo</h1>
+        <p>Análisis de Procesos Fisiológicos y Socioeconómicos ante Eventos Climáticos Extremos</p>
+    </header>
+
+    <div class="selector-panel">
+        <div class="form-group">
+            <label for="cultivoSelect">Seleccione el Cultivo a evaluar:</label>
+            <select id="cultivoSelect" class="select-control" onchange="actualizarSimulador()">
+                <option value="caña">Caña de Azúcar (Sequía Prolongada)</option>
+                <option value="poroto">Poroto (Ola de Calor Extrema)</option>
+                <option value="tabaco">Tabaco (Helada Tardía Imprevista)</option>
+                <option value="citrus">Citrus - Limón/Naranja (Helada Invernal Prolongada)</option>
+                <option value="tropicales">Tropicales - Mango/Palta (Ola de Calor + Sequía en Yungas)</option>
+                <option value="andinos">Cultivos Andinos - Papa andina/Quínoa (Sequía Severa en Altura)</option>
+            </select>
+        </div>
+        <div class="context-bar">
+            <div id="badgeEvento" class="info-badge">🔄 Cargando escenario...</div>
+        </div>
+    </div>
+
+    <div class="cascada-container">
+        
+        <!-- IMPACTO PRIMARIO -->
+        <div class="impact-card nivel-1">
+            <div class="card-header">
+                <span class="impact-title">1. Impacto Primario (Ambiental / Físico)</span>
+                <span id="badgeSintesis1" class="sintesis-badge">-</span>
+            </div>
+            <p id="txtFenomeno1" class="fenomeno-txt">-</p>
+            <p id="txtDetalle1" class="detalle-txt">-</p>
+        </div>
+
+        <div class="arrow">⬇️</div>
+
+        <!-- IMPACTO SECUNDARIO -->
+        <div class="impact-card nivel-2">
+            <div class="card-header">
+                <span class="impact-title">2. Impacto Secundario (Fisiológico Directo)</span>
+                <span id="badgeSintesis2" class="sintesis-badge">-</span>
+            </div>
+            <p id="txtFenomeno2" class="fenomeno-txt">-</p>
+            <p id="txtDetalle2" class="detalle-txt">-</p>
+        </div>
+
+        <div class="arrow">⬇️</div>
+
+        <!-- IMPACTO TERCIARIO -->
+        <div class="impact-card nivel-3">
+            <div class="card-header">
+                <span class="impact-title">3. Impacto Terciario (Rendimiento / Fenológico)</span>
+                <span id="badgeSintesis3" class="sintesis-badge">-</span>
+            </div>
+            <p id="txtFenomeno3" class="fenomeno-txt">-</p>
+            <p id="txtDetalle3" class="detalle-txt">-</p>
+        </div>
+
+        <div class="arrow">⬇️</div>
+
+        <!-- IMPACTO FINAL -->
+        <div class="impact-card nivel-4">
+            <div class="card-header">
+                <span class="impact-title">4. Impacto Final (Socioeconómico)</span>
+                <span id="badgeSintesis4" class="sintesis-badge">-</span>
+            </div>
+            <p id="txtFenomeno4" class="fenomeno-txt">-</p>
+            <p id="txtDetalle4" class="detalle-txt">-</p>
+        </div>
+
+    </div>
+
+    <footer>
+        Facultad de Ciencias Agrarias - UNJu | Cátedra de Ética y Sostenibilidad Ambiental - 2026
+    </footer>
+</div>
+
+<script>
+    const datosModelos = {
+        caña: {
+            eventoContexto: "⚠️ EVENTO: Sequía Prolongada | FENOLOGÍA: Macollaje y Elongación",
+            niveles: {
+                1: { sintesis: "PÉRDIDA DE AGUA EN EL SUELO", fenomeno: "Agotamiento del agua útil en el perfil del suelo", detalle: "La falta de precipitaciones y la alta evaporación agotan la humedad en la zona radicular (primeros 40-60 cm de profundidad). El suelo se agrieta, se compacta y aumenta la resistencia mecánica." },
+                2: { sintesis: "PLANTA DEJA DE CRECER", fenomeno: "Reducción de la presión de turgencia y cierre estomático", detalle: "Al no absorber agua, la planta pierde presión interna en sus células, cierra estomas para no deshidratarse y frena la fotosíntesis. Las hojas se enrollan en cartucho y se detiene el estiramiento de los entrenudos." },
+                3: { sintesis: "PÉRDIDA DE RENDIMIENTO", fenomeno: "Afectación del macollaje y acumulación de biomasa", detalle: "El estrés hídrico ocurre en el momento crítico donde se define el número de tallos por metro. Se mueren los macollos jóvenes, resultando en cañaverales ralos, cortos y con bajo contenido de jugo (sacarosa)." },
+                4: { sintesis: "PÉRDIDA DE MANO DE OBRA", fenomeno: "Disminución del tonelaje para molienda y crisis en la zafra", detalle: "El ingenio azucarero recibe menos materia prima por hectárea, acortando los días de molienda. Al bajar el volumen de biomasa transportable, disminuyen drásticamente los jornales requeridos en campo y logística." }
+            }
+        },
+        poroto: {
+            eventoContexto: "⚠️ EVENTO: Ola de Calor Extrema (>38°C) | FENOLOGÍA: Floración completa",
+            niveles: {
+                1: { sintesis: "AUMENTO DRÁSTICO DE LA EVAPOTRANSPIRACIÓN", fenomeno: "Estrés térmico severo y desecación del aire", detalle: "El termómetro supera el umbral crítico del cultivo y cae brásticamente la humedad relativa ambiente. El suelo pierde el agua de los primeros centímetros y el aire caliente deseca el microclima foliar." },
+                2: { sintesis: "PLANTA DEJA DE CRECER", fenomeno: "Inhibición enzimática y desnaturalización de proteínas", detalle: "El calor extremo destruye la viabilidad de los granos de polen y altera las enzimas que fijan el carbono. La planta interrumpe la fotosíntesis neta y gasta su energía remanente en respiración celular para no morir." },
+                3: { sintesis: "PÉRDIDA DE RENDIMIENTO", fenomeno: "Aborto masivo de flores y fallas en la fijación de vainas", detalle: "Al coincidir el pico térmico con la floración, las flores se caen antes de ser fertilizadas. Las escasísimas vainas que logran formarse quedan vacías, secas o con granos deformes y sin valor comercial." },
+                4: { sintesis: "PÉRDIDA DE MANO DE OBRA", fenomeno: "Quiebra económica del productor y cancelación de cosecha", detalle: "El productor pierde toda la inversión realizada en agroquímicos y semillas. Al no haber porotos que recolectar en los lotes, se cancela la contratación de cuadrillas locales para la trilla y el posterior descarte en planta." }
+            }
+        },
+        tabaco: {
+            eventoContexto: "⚠️ EVENTO: Helada Tardía Imprevista (<0°C) | FENOLOGÍA: Post-trasplante en lote",
+            niveles: {
+                1: { sintesis: "CONGELAMIENTO DEL AGUA SUPERFICIAL", fenomeno: "Formación de cristales de hielo en el entorno del cuello de la planta", detalle: "Las temperaturas descienden bajo cero a nivel del suelo durante la madrugada. El agua libre en la superficie terrestre se congela, enfriando bruscamente el sistema radicular superficial de los plantines recién asentados." },
+                2: { sintesis: "PLANTA DEJA DE CRECER", fenomeno: "Plasmólisis celular y necrosis de tejidos tiernos", detalle: "El agua interna de las células vegetales se congela, rompiendo las membranas celulares. Al salir el sol, el tejido afectado se oxida inmediatamente. Los plantines manifiestan quemaduras totales en el ápice de crecimiento." },
+                3: { sintesis: "PÉRDIDA DE RENDIMIENTO", fenomeno: "Pérdida de densidad de plantas y retraso fenológico severo", detalle: "La muerte de un alto porcentaje de plantines obliga a realizar un re-trasplante de emergencia. El lote queda totalmente desuniforme, perdiendo el potencial de rendimiento de las hojas del primer estrato (las de mayor valor comercial)." },
+                4: { sintesis: "PÉRDIDA DE MANO DE OBRA", fenomeno: "Disparada de costos operativos y reducción de estufado", detalle: "El productor debe gastar el doble en mano de obra para replantar y comprar nuevos plantines. Al final del ciclo, la merma de hojas cosechables disminuye la necesidad de mano de obra en los galpones de despalillado y estufas." }
+            }
+        },
+        citrus: {
+            eventoContexto: "⚠️ EVENTO: Helada Invernal Prolongada | FENOLOGÍA: Maduración de Frutos y Reposo Vegetativo",
+            niveles: {
+                1: { sintesis: "CONGELAMIENTO AMBIENTAL Y ESCARCHA", fenomeno: "Temperaturas bajo cero continuas durante varias horas nocturnas", detalle: "El aire helado se deposita en las zonas bajas de las fincas cítricas. El agua superficial de los frutos y hojas se congela, provocando un enfriamiento directo que rompe el equilibrio térmico del monte frutal." },
+                2: { sintesis: "PLANTA DEJA DE CRECER", fenomeno: "Ruptura de vesículas de jugo y deshidratación foliar", detalle: "Los jugos dentro del limón o la naranja se congelan y se expanden, rompiendo las celdillas internas. Las hojas maduras sufren quemaduras y caen (defoliación), interrumpiendo el flujo de savia hacia las ramas principales." },
+                3: { sintesis: "PÉRDIDA DE RENDIMIENTO", fenomeno: "Caída masiva de frutos y pudrición interna", detalle: "Al helarse el jugo interno, el fruto se deteriora rápidamente, pierde acidez, adquiere un sabor amargo y cae al suelo. Se pierde la producción comercializable para exportación en fresco debido al daño cosmético e interno." },
+                4: { sintesis: "PÉRDIDA DE MANO DE OBRA", fenomeno: "Parálisis de empaques y pérdida de jornales de cosecha", detalle: "Al destruirse la fruta en el árbol, se suspende la cosecha manual (mocheo). Las plantas de empaque y las industrias de jugo locales detienen sus líneas de procesamiento, interrumpiendo el empleo de miles de obreros rurales temporarios." }
+            }
+        },
+        tropicales: {
+            eventoContexto: "⚠️ EVENTO: Ola de Calor + Sequía extrema en Yungas | FENOLOGÍA: Cuajado y Crecimiento de Frutos",
+            niveles: {
+                1: { sintesis: "PÉRDIDA DE AGUA EN EL SUELO", fenomeno: "Déficit hídrico extremo combinado con alta radiación solar", detalle: "La falta de lluvias en las laderas de las yungas, sumada a temperaturas sofocantes, agota la humedad ambiental. El suelo forestal/agrícola pierde su capacidad de amortiguar la temperatura radicular." },
+                2: { sintesis: "PLANTA DEJA DE CRECER", fenomeno: "Abscisión foliar por estrés oxidativo y golpe de sol", detalle: "La palta y el mango sufren 'golpe de sol' directo en la corteza y frutos. Para protegerse de la deshidratación extrema, los árboles entran en un estado de letargo, cierran estomas y sacrifican hojas basales para sobrevivir." },
+                3: { sintesis: "PÉRDIDA DE RENDIMIENTO", fenomeno: "Caída de fruta pequeña y quemadura de epidermis", detalle: "Ocurre un aborto masivo de frutos recién cuajados. Los mangos y paltas que logran quedar en la planta sufren manchas negras imborrables por el sol, detienen su crecimiento y pierden el calibre comercial exigido por los mercados." },
+                4: { sintesis: "PÉRDIDA DE MANO DE OBRA", fenomeno: "Fracaso de la diversificación productiva y desempleo regional", detalle: "Estos cultivos actúan como alternativas de ingresos estables para pequeños productores de la región. La pérdida de la cosecha destruye el capital de trabajo familiar y anula el empleo local requerido para la selección manual y el embalaje." }
+            }
+        },
+        andinos: {
+            eventoContexto: "⚠️ EVENTO: Sequía Severa en Altura (Puna/Quebrada) | FENOLOGÍA: Tuberización / Llenado de grano",
+            niveles: {
+                1: { sintesis: "PÉRDIDA DE AGUA EN EL SUELO", fenomeno: "Secamiento absoluto de parcelas y vegas por falta de deshielo", detalle: "La escasez de lluvias y nevadas en las altas cumbres reduce al mínimo el caudal de las vertientes de riego. Los suelos arenosos y pedregosos de las terrazas andinas pierden la poca humedad retenida por insolación extrema." },
+                2: { sintesis: "PLANTA DEJA DE CRECER", fenomeno: "Parálisis metabólica por marchitez térmica nocturna/diurna", detalle: "La quínoa o la papa andina activan mecanismos de resistencia extrema, pero al no disponer de agua celular, detienen la traslocación de azúcares. La planta reduce su tamaño al mínimo para disminuir la superficie de evaporación." },
+                3: { sintesis: "PÉRDIDA DE RENDIMIENTO", fenomeno: "Falta de tuberización y grano vano (vacío)", detalle: "Las papas andinas no logran desarrollar sus tubérculos bajo el suelo, quedando del tamaño de canicas. En la quínoa, las panojas no completan el llenado de grano, cosechándose estructuras vacías y ricas en saponina amarga." },
+                4: { sintesis: "PÉRDIDA DE MANO DE OBRA", fenomeno: "Impacto en la soberanía alimentaria y migración rural", detalle: "La pérdida de estos cultivos de subsistencia y pequeña escala golpea directamente la alimentación de las comunidades originarias. Sin excedentes para vender en mercados locales, cae el autoempleo agrícola y se fuerza la migración de jóvenes hacia las ciudades." }
+            }
+        }
+    };
+
+    function actualizarSimulador() {
+        const cultivoSeleccionado = document.getElementById('cultivoSelect').value;
+        const datos = datosModelos[cultivoSeleccionado];
+
+        if (!datos) return;
+
+        // Actualizar barra de contexto
+        document.getElementById('badgeEvento').innerText = datos.eventoContexto;
+
+        // Actualizar cada nivel de la cascada
+        for (let i = 1; i <= 4; i++) {
+            document.getElementById(`badgeSintesis${i}`).innerText = datos.niveles[i].sintesis;
+            document.getElementById(`txtFenomeno${i}`).innerText = datos.niveles[i].fenomeno;
+            document.getElementById(`txtDetalle${i}`).innerHTML = `<strong>Explicación:</strong> ${datos.niveles[i].detalle}`;
+        }
+    }
+
+    // Inicializar el simulador al cargar la página
+    window.onload = function() {
+        actualizarSimulador();
+    };
+</script>
+</body>
+</html>
